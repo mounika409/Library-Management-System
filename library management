@@ -1,0 +1,191 @@
+import java.util.*;
+
+/**
+ * Library Management System - Console Version
+ * Features:
+ *  - Add Books
+ *  - Display Books
+ *  - Search Books
+ *  - Borrow and Return Books
+ *  - Remove Books
+ * 
+ * Author: Mounika
+ * Version: 1.0
+ */
+
+class Book {
+    private String id;
+    private String title;
+    private String author;
+    private boolean isIssued;
+
+    public Book(String id, String title, String author) {
+        this.id = id;
+        this.title = title;
+        this.author = author;
+        this.isIssued = false;
+    }
+
+    public String getId() {
+        return id;
+    }
+    public String getTitle() {
+        return title;
+    }
+    public String getAuthor() {
+        return author;
+    }
+    public boolean isIssued() {
+        return isIssued;
+    }
+
+    public void issueBook() {
+        isIssued = true;
+    }
+
+    public void returnBook() {
+        isIssued = false;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("%-5s | %-30s | %-20s | %-10s", id, title, author, (isIssued ? "Issued" : "Available"));
+    }
+}
+
+public class LibraryManagementSystem {
+
+    private static ArrayList<Book> books = new ArrayList<>();
+    private static Scanner sc = new Scanner(System.in);
+
+    // Add a new book
+    public static void addBook() {
+        System.out.print("Enter Book ID: ");
+        String id = sc.nextLine();
+        System.out.print("Enter Book Title: ");
+        String title = sc.nextLine();
+        System.out.print("Enter Author Name: ");
+        String author = sc.nextLine();
+
+        books.add(new Book(id, title, author));
+        System.out.println("✅ Book added successfully!\n");
+    }
+
+    // Display all books
+    public static void displayBooks() {
+        if (books.isEmpty()) {
+            System.out.println("No books available in the library!\n");
+            return;
+        }
+
+        System.out.println("\n---------------- LIBRARY BOOK LIST ----------------");
+        System.out.printf("%-5s | %-30s | %-20s | %-10s\n", "ID", "TITLE", "AUTHOR", "STATUS");
+        System.out.println("----------------------------------------------------");
+        for (Book b : books) {
+            System.out.println(b);
+        }
+        System.out.println();
+    }
+
+    // Search book by title
+    public static void searchBook() {
+        System.out.print("Enter title or author to search: ");
+        String keyword = sc.nextLine().toLowerCase();
+
+        boolean found = false;
+        for (Book b : books) {
+            if (b.getTitle().toLowerCase().contains(keyword) || b.getAuthor().toLowerCase().contains(keyword)) {
+                if (!found) {
+                    System.out.println("\nSearch Results:");
+                    System.out.printf("%-5s | %-30s | %-20s | %-10s\n", "ID", "TITLE", "AUTHOR", "STATUS");
+                    System.out.println("----------------------------------------------------");
+                    found = true;
+                }
+                System.out.println(b);
+            }
+        }
+        if (!found) System.out.println("No matching books found!\n");
+        else System.out.println();
+    }
+
+    // Issue book
+    public static void issueBook() {
+        System.out.print("Enter Book ID to issue: ");
+        String id = sc.nextLine();
+        for (Book b : books) {
+            if (b.getId().equals(id)) {
+                if (!b.isIssued()) {
+                    b.issueBook();
+                    System.out.println("📘 Book issued successfully!\n");
+                } else {
+                    System.out.println("⚠️  Book already issued!\n");
+                }
+                return;
+            }
+        }
+        System.out.println("❌ Book not found!\n");
+    }
+
+    // Return book
+    public static void returnBook() {
+        System.out.print("Enter Book ID to return: ");
+        String id = sc.nextLine();
+        for (Book b : books) {
+            if (b.getId().equals(id)) {
+                if (b.isIssued()) {
+                    b.returnBook();
+                    System.out.println("✅ Book returned successfully!\n");
+                } else {
+                    System.out.println("⚠️  Book was not issued.\n");
+                }
+                return;
+            }
+        }
+        System.out.println("❌ Book not found!\n");
+    }
+
+    // Remove a book
+    public static void removeBook() {
+        System.out.print("Enter Book ID to remove: ");
+        String id = sc.nextLine();
+
+        Iterator<Book> iterator = books.iterator();
+        while (iterator.hasNext()) {
+            Book b = iterator.next();
+            if (b.getId().equals(id)) {
+                iterator.remove();
+                System.out.println("🗑️  Book removed successfully!\n");
+                return;
+            }
+        }
+        System.out.println("❌ Book not found!\n");
+    }
+
+    // Main menu
+    public static void main(String[] args) {
+        int choice;
+        do {
+            System.out.println("========= LIBRARY MANAGEMENT SYSTEM =========");
+            System.out.println("1. Add Book");
+            System.out.println("2. Display All Books");
+            System.out.println("3. Search Book");
+            System.out.println("4. Issue Book");
+            System.out.println("5. Return Book");
+            System.out.println("6. Remove Book");
+            System.out.println("0. Exit");
+            System.out.print("Enter your choice: ");
+            choice = Integer.parseInt(sc.nextLine());
+
+            switch (choice) {
+                case 1 -> addBook();
+                case 2 -> displayBooks();
+                case 3 -> searchBook();
+                case 4 -> issueBook();
+                case 5 -> returnBook();
+                case 6 -> removeBook();
+                case 0 -> System.out.println("👋 Exiting... Goodbye!");
+                default -> System.out.println("❌ Invalid choice! Try again.\n");
+            }
+        } while (choice != 0);
+    }
+}
